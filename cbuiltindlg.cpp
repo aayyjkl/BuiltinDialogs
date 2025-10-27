@@ -1,5 +1,12 @@
 #include "cbuiltindlg.h"
-#include <QGridLayout>
+#include <QtPrintSupport/qprinter.h>
+#include <QtPrintSupport/qpagesetupdialog.h>
+#include <QtPrintSupport/QPrintDialog>
+#include <QtPrintSupport/QPrintPreviewDialog>
+
+//#include <QGridLayout>
+//#include <QDebug>
+//#include <QPalette>
 
 cbuiltinDlg::cbuiltinDlg(QWidget *parent)
     : QDialog(parent)
@@ -14,6 +21,7 @@ cbuiltinDlg::cbuiltinDlg(QWidget *parent)
     pagePushBtn = new QPushButton(QStringLiteral("頁面設定對話盒"));
     progressPushBtn = new QPushButton(QStringLiteral("進度對話盒"));
     printPushBtn= new QPushButton(QStringLiteral("列印對話盒"));
+    tcolorPushBtn=new QPushButton(QStringLiteral("顏色對話盒(文字)"));
 
     gridLayout->addWidget(colorPushBtn,0,0,1,1);
     gridLayout->addWidget(errorPushBtn,0,1,1,1);
@@ -24,10 +32,97 @@ cbuiltinDlg::cbuiltinDlg(QWidget *parent)
     gridLayout->addWidget(progressPushBtn,2,0,1,1);
     gridLayout->addWidget(printPushBtn,2,1,1,1);
     gridLayout->addWidget(displayTextEdit,3,0,3,3);
+    gridLayout->addWidget(tcolorPushBtn,2,2,1,1);
 
     setLayout(gridLayout);
     setWindowTitle(QStringLiteral("內建對話盒展示"));
     resize(400,300);
+
+    connect(colorPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(errorPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(filePushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(fontPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(inputPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(progressPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(pagePushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(printPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+    connect(tcolorPushBtn,SIGNAL(clicked()),this,SLOT(doPushBtn()));
+
 }
 
 cbuiltinDlg::~cbuiltinDlg() {}
+
+void cbuiltinDlg::doPushBtn(){
+    QPushButton* btn = qobject_cast<QPushButton*>(sender());
+
+    if (btn==colorPushBtn){
+        qDebug()<< "Hello World!";
+        QPalette palette = displayTextEdit->palette();
+        const QColor& color=
+            QColorDialog::getColor(palette.color(QPalette::Base),
+                                   this,tr("設定背景顏色"));
+        if(color.isValid()){
+            palette.setColor(QPalette::Base,color);
+            displayTextEdit->setPalette(palette);
+        }
+    }
+    if(btn==errorPushBtn){
+        QErrorMessage box(this);
+        box.setWindowTitle(QStringLiteral("錯誤訊息盒"));
+        box.showMessage(QStringLiteral("錯誤訊息實例xx: "));
+        box.showMessage(QStringLiteral("錯誤訊息實例yy: "));
+        box.showMessage(QStringLiteral("錯誤訊息實例zz: "));
+        box.exec();
+    }
+    if(btn==filePushBtn){
+        QString fileName = QFileDialog::getOpenFileName(this,QStringLiteral("打開檔案"),".",QStringLiteral("任何檔案(*.*)" ";;文字檔(*.txt)" ";;XML檔(*.xml)"));
+        displayTextEdit->setText(fileName);
+    }
+    if(btn==fontPushBtn){
+        bool ok;
+        const QFont& font =QFontDialog::getFont(&ok,displayTextEdit->font(),this,"字體對話盒");
+        if(ok) displayTextEdit->setFont(font);
+    }
+    if(btn==inputPushBtn){
+        bool ok;
+        QString text=QInputDialog::getText(this,"輸入對話盒","輸入文字",QLineEdit::Normal,QDir::home().dirName(),&ok);
+        if(ok&&!text.isEmpty()) displayTextEdit->setText(text);
+    }
+    if(btn==progressPushBtn){
+        QProgressDialog progress("正在複製檔案...","取消",0,10000,this);
+        progress.setWindowTitle("進度對話方塊");
+        progress.show();
+        for(int i=0;i<10000;i++){
+            progress.setValue(i);
+            qApp->processEvents();
+            if(progress.wasCanceled())
+                break;
+            qDebug() << i;
+            //_sleep(1);
+        }
+        progress.setValue(10000);
+    }
+    if(btn==pagePushBtn){
+        QPrinter printer(QPrinter::HighResolution);
+        QPageSetupDialog* dig = new QPageSetupDialog(&printer,this);
+        dig->setWindowTitle("頁面設定話方塊");
+        if(dig->exec()==QDialog::Accepted){}
+    }
+    if(btn==printPushBtn){
+        QPrinter printer(QPrinter::HighResolution);
+        QPrintDialog dialog(&printer,this);
+        if(dialog.exec() !=QDialog::Accepted)
+            return;
+    }
+    if (btn==tcolorPushBtn){
+        qDebug()<< "Hello World!";
+        QPalette palette = displayTextEdit->palette();
+        const QColor& color=
+            QColorDialog::getColor(palette.color(QPalette::Text),
+                                   this,tr("設定前景顏色"));
+        if(color.isValid()){
+            palette.setColor(QPalette::Text,color);
+            displayTextEdit->setPalette(palette);
+        }
+    }
+}

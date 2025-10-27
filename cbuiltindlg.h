@@ -2,8 +2,9 @@
 #define CBUILTINDLG_H
 
 #include <QDialog>
-#include <QPushButton>
-#include <QTextEdit>
+#include <QtWidgets>
+//#include <QPushButton>
+//#include <QTextEdit>
 
 class cbuiltinDlg : public QDialog
 {
@@ -22,7 +23,8 @@ private:
     QPushButton *pagePushBtn;
     QPushButton *progressPushBtn;
     QPushButton *printPushBtn;
+    QPushButton *tcolorPushBtn;
 private slots:
-    //void doPushBtn();
+    void doPushBtn();
 };
 #endif // CBUILTINDLG_H
